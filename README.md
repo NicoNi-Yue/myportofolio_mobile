@@ -1,4 +1,5 @@
 # myportofolio_mobile
+![CI](https://github.com/NicoNi-Yue/myportofolio_mobile/actions/workflows/main.yaml/badge.svg)
 
 ## Tugas 7
 AI Disclosure: This Individual Assignment 7 is purely made by myself without copy-paste from AI. But, I still use AI for new knowledge/information.
@@ -79,3 +80,31 @@ Tata letak vertikal seperti Column dipilih untuk formulir karena menciptakan alu
 
 4.
 Saat tombol Simpan ditekan, GlobalKey<FormState> berperan sebagai pengenal unik untuk mengakses dan mengontrol status seluruh Form dari luar, sedangkan pemanggilan method validate() memicu eksekusi fungsi validator pada setiap kolom input secara serentak guna memeriksa kelayakan data. Sebagai contoh, pada input jumlah atau harga, nilai negatif seperti "-10" atau string kosong "" akan ditolak oleh validasi. Mengatur jenis input atau papan ketik (TextInputType.number) saja belum cukup karena tidak mencegah pengguna mengosongkan kolom, memasukkan simbol minus secara tidak valid, maupun menempelkan (paste) teks huruf dari clipboard.
+
+## Tugas 9
+AI Disclosure: This Individual Assignment 9 is purely made by ChatGPT Go. For more information, please click the link below:
+https://chatgpt.com/share/6b0d716e-e344-83ec-81d9-c919814bcd72
+
+1.
+@JsonSerializable(fieldRename: FieldRename.snake) digunakan untuk mengotomatisasi proses konversi objek Dart menjadi JSON dengan format penamaan snake_case agar sesuai dengan struktur data Django REST Framework. Sementara itu, @JsonKey(includeToJson: false) digunakan untuk mengecualikan atribut tertentu, seperti id, dari proses pengiriman JSON tanpa menghilangkan kemampuannya untuk membaca atribut tersebut dari respons backend.
+
+Pendekatan ini lebih terstruktur dibandingkan mengirim Map<String, dynamic> secara manual dari widget karena proses pengelolaan format data dipisahkan dari tampilan aplikasi. Sebagai contoh, atribut techStack pada model Project akan otomatis diubah menjadi tech_stack ketika dikirim ke backend. Dengan demikian, kesalahan penamaan atribut dapat dihindari dan ID yang seharusnya dibuat oleh database tidak ikut terkirim ketika membuat data proyek baru.
+
+2.
+Future yang digunakan oleh FutureBuilder sebaiknya diinisialisasi melalui initState() karena fungsi build() dapat dipanggil berulang kali ketika terjadi perubahan tampilan atau state. Jika Future dibuat langsung di dalam build(), setiap rebuild berpotensi menjalankan request HTTP kembali sehingga menyebabkan pengambilan data berulang dan tampilan loading yang tidak diperlukan. Dengan menyimpannya di dalam initState(), request cukup dijalankan satu kali ketika widget pertama kali dibuat.
+
+Pada ApiClient, ApiException digunakan untuk menangani respons HTTP dengan status non-2xx dibandingkan mengembalikan null. Pengembalian null tidak memberikan informasi yang jelas mengenai penyebab kegagalan, sedangkan ApiException memungkinkan status HTTP dan pesan kesalahan diteruskan kepada pemanggil fungsi. Sebagai contoh, respons 401 Unauthorized dapat dikenali sebagai masalah autentikasi, sehingga aplikasi dapat memberikan penanganan yang sesuai daripada menganggap data yang diterima hanya kosong.
+
+3. 
+- SessionAuthentication pada Django menggunakan session dan cookie untuk mengenali pengguna yang sudah login. Mekanisme ini lebih sesuai untuk aplikasi berbasis web karena browser secara otomatis menyimpan dan mengirimkan cookie session pada request berikutnya.
+Sementara itu, TokenAuthentication pada Django REST Framework menggunakan token yang dikirim melalui HTTP header dengan format Authorization: Token <token>. Mekanisme ini lebih sesuai untuk myportfolio_mobile karena aplikasi mobile dapat menyimpan token setelah login dan menggunakannya kembali ketika mengakses endpoint API yang membutuhkan autentikasi tanpa bergantung pada session browser.
+Kedua metode tetap diaktifkan pada backend karena memiliki kebutuhan yang berbeda. SessionAuthentication tetap digunakan untuk website dan Django Admin, sedangkan TokenAuthentication melayani kebutuhan autentikasi aplikasi mobile. Dengan demikian, satu backend dapat melayani aplikasi web dan mobile secara bersamaan tanpa harus menghilangkan mekanisme autentikasi yang sudah berjalan sebelumnya.
+
+4. 
+Job build pada .github/workflows/main.yaml menggunakan reusable workflow dari very_good_workflows untuk memeriksa kualitas kode Flutter secara otomatis. Pemeriksaan di dalamnya mencakup instalasi dependencies, proses setup, pemeriksaan format kode menggunakan Dart Format, analisis statis melalui Flutter Analyze, serta pengujian otomatis menggunakan Very Good Test beserta pengumpulan code coverage. Konfigurasi coverage_excludes: "**/*.g.dart" digunakan untuk mengecualikan file hasil code generation dari perhitungan coverage, sedangkan min_coverage: 0 berarti tidak ada batas minimum persentase coverage yang diwajibkan.
+
+Job build_apk bertugas membangun aplikasi Android dalam bentuk APK setelah job build berhasil diselesaikan melalui dependency needs: build. Prosesnya mencakup persiapan environment Flutter, instalasi dependencies, menjalankan kembali build_runner, dan menjalankan flutter build apk --release. Parameter --dart-define=API_BASE_URL=... digunakan untuk memasukkan alamat backend melalui GitHub Actions Variables tanpa menuliskannya secara langsung di dalam kode aplikasi. Hasil akhirnya berupa app-release.apk yang diunggah sebagai GitHub Actions Artifact sehingga dapat diunduh setelah pipeline selesai.
+
+File *.g.dart dimasukkan ke dalam .gitignore karena merupakan hasil code generation dari build_runner, bukan file yang perlu dikelola secara manual. File tersebut tetap dibutuhkan oleh aplikasi karena berisi implementasi fungsi serialisasi dan deserialisasi JSON, seperti _$ProjectFromJson dan _$ProjectToJson. Oleh karena itu, perintah dart run build_runner build --delete-conflicting-outputs dimasukkan ke dalam pipeline agar file yang dibutuhkan dapat dibuat kembali secara otomatis sebelum proses analisis maupun pembangunan aplikasi dijalankan.
+
+Dengan demikian, pemisahan kedua job tersebut memastikan bahwa kode diperiksa terlebih dahulu sebelum aplikasi dibangun menjadi APK, sementara file hasil code generation tetap dapat digunakan tanpa harus disimpan di repository.
